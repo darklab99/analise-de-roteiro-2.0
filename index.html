@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Análise de Roteiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EAE3D2;
+    --paper-dark: #DED5BE;
+    --ink: #2B2620;
+    --ink-soft: #5C5346;
+    --line: #C7BB9E;
+    --stamp-red: #A83A2C;
+    --stamp-teal: #33544E;
+    --card: #F4EFE2;
+    --radius: 2px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 3px);
+    color: var(--ink);
+    font-family: 'Source Serif 4', serif;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 24px 96px;
+  }
+
+  header.masthead {
+    border-bottom: 3px double var(--ink);
+    padding-bottom: 18px;
+    margin-bottom: 40px;
+  }
+
+  .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--stamp-teal);
+    margin-bottom: 10px;
+  }
+
+  h1.title {
+    font-family: 'Special Elite', 'JetBrains Mono', monospace;
+    font-size: clamp(28px, 5vw, 42px);
+    line-height: 1.15;
+    margin: 0 0 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .sub {
+    font-size: 16px;
+    color: var(--ink-soft);
+    max-width: 52ch;
+    line-height: 1.5;
+  }
+
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 28px;
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  .step-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--stamp-red);
+    margin-bottom: 8px;
+  }
+
+  .drop {
+    border: 2px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .drop:hover, .drop.drag {
+    border-color: var(--stamp-teal);
+    background: rgba(51,84,78,0.04);
+  }
+  .drop p {
+    margin: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .drop input { display: none; }
+
+  ul.filelist {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  ul.filelist li {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    border-radius: var(--radius);
+  }
+  ul.filelist button {
+    background: none;
+    border: none;
+    color: var(--stamp-red);
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  button.primary {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 14px 22px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background .15s ease, transform .1s ease;
+  }
+  button.primary:hover { background: var(--stamp-teal); }
+  button.primary:active { transform: translateY(1px); }
+  button.primary:disabled { background: var(--line); cursor: not-allowed; }
+
+  input[type=text] {
+    width: 100%;
+    font-family: 'Source Serif 4', serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+
+  .result {
+    position: relative;
+    white-space: pre-wrap;
+    line-height: 1.65;
+    font-size: 15.5px;
+  }
+
+  .stamp {
+    position: absolute;
+    top: -14px;
+    right: -6px;
+    font-family: 'Special Elite', monospace;
+    font-size: 13px;
+    color: var(--stamp-red);
+    border: 2px solid var(--stamp-red);
+    padding: 4px 10px;
+    border-radius: 3px;
+    transform: rotate(6deg);
+    opacity: 0.85;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+
+  button.ghost {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  button.ghost:hover { border-color: var(--ink); }
+
+  .loading {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--stamp-teal);
+  }
+  .loading::after {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    animation: dots 1.2s steps(4,end) infinite;
+  }
+  @keyframes dots {
+    0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; }
+  }
+
+  .error {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--stamp-red);
+    background: rgba(168,58,44,0.08);
+    border: 1px solid var(--stamp-red);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+  }
+
+  #passo2, #passo3 { display: none; }
+
+  footer {
+    margin-top: 48px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="masthead">
+      <div class="kicker">Ferramenta de estúdio · roteiro</div>
+      <h1 class="title">Análise de Roteiro</h1>
+      <p class="sub">Envie até 5 roteiros do seu canal em .txt. A IA identifica o padrão de estrutura, tom e CTA — e gera um prompt pra você replicar esse padrão em roteiros novos.</p>
+    </header>
+
+    <section class="card" id="passo1">
+      <div class="step-label">Passo 1 — Enviar roteiros</div>
+      <div class="drop" id="dropzone">
+        <p>Clique aqui ou arraste até 5 arquivos .txt</p>
+        <input type="file" id="fileInput" accept=".txt" multiple />
+      </div>
+      <ul class="filelist" id="fileList"></ul>
+      <button class="primary" id="btnAnalisar" disabled>Analisar padrão</button>
+      <div id="erroPasso1"></div>
+    </section>
+
+    <section class="card" id="passo2">
+      <div class="step-label">Passo 2 — Padrão identificado</div>
+      <div class="result" id="resultadoAnalise">
+        <span class="stamp">Padrão identificado</span>
+      </div>
+      <div class="toolbar">
+        <button class="ghost" id="btnCopiarAnalise">Copiar análise</button>
+        <button class="primary" id="btnQuerPrompt">Gerar prompt de replicação</button>
+      </div>
+    </section>
+
+    <section class="card" id="passo3">
+      <div class="step-label">Passo 3 — Prompt de replicação</div>
+      <label class="hint" for="temaInput">Tema do novo roteiro (opcional)</label>
+      <input type="text" id="temaInput" placeholder="ex: um casal de idosos que reencontra um amor antigo" />
+      <button class="primary" id="btnGerarPrompt">Gerar prompt</button>
+      <div id="resultadoPrompt" class="result" style="margin-top:20px;"></div>
+      <div class="toolbar" id="toolbarPrompt" style="display:none;">
+        <button class="ghost" id="btnCopiarPrompt">Copiar prompt</button>
+      </div>
+    </section>
+
+    <footer>gerado a partir do padrão dos roteiros enviados · nenhum dado é armazenado</footer>
+  </div>
+
+<script>
+const MAX_ARQUIVOS = 5;
+let arquivosSelecionados = [];
+let analiseAtual = "";
+
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const fileListEl = document.getElementById('fileList');
+const btnAnalisar = document.getElementById('btnAnalisar');
+const erroPasso1 = document.getElementById('erroPasso1');
+const passo2 = document.getElementById('passo2');
+const passo3 = document.getElementById('passo3');
+const resultadoAnalise = document.getElementById('resultadoAnalise');
+const resultadoPrompt = document.getElementById('resultadoPrompt');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  adicionarArquivos(e.dataTransfer.files);
+});
+fileInput.addEventListener('change', (e) => adicionarArquivos(e.target.files));
+
+function adicionarArquivos(fileListInput) {
+  erroPasso1.innerHTML = '';
+  for (const f of fileListInput) {
+    if (!f.name.toLowerCase().endsWith('.txt')) continue;
+    if (arquivosSelecionados.length >= MAX_ARQUIVOS) {
+      erroPasso1.innerHTML = `<div class="error">Máximo de ${MAX_ARQUIVOS} arquivos.</div>`;
+      break;
+    }
+    arquivosSelecionados.push(f);
+  }
+  renderizarLista();
+}
+
+function renderizarLista() {
+  fileListEl.innerHTML = '';
+  arquivosSelecionados.forEach((f, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${f.name}</span>`;
+    const btn = document.createElement('button');
+    btn.textContent = 'remover';
+    btn.onclick = () => { arquivosSelecionados.splice(i, 1); renderizarLista(); };
+    li.appendChild(btn);
+    fileListEl.appendChild(li);
+  });
+  btnAnalisar.disabled = arquivosSelecionados.length === 0;
+}
+
+async function lerArquivoComoTexto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsText(file, 'UTF-8');
+  });
+}
+
+btnAnalisar.addEventListener('click', async () => {
+  erroPasso1.innerHTML = '';
+  btnAnalisar.disabled = true;
+  btnAnalisar.textContent = 'Analisando...';
+
+  try {
+    const roteiros = [];
+    for (const f of arquivosSelecionados) {
+      const texto = await lerArquivoComoTexto(f);
+      roteiros.push({ nome: f.name, texto });
+    }
+
+    const resp = await fetch('/api/analisar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ modo: 'analise', roteiros }),
+    });
+    const dados = await resp.json();
+    if (!resp.ok) throw new Error(dados.erro || 'Erro ao analisar.');
+
+    analiseAtual = dados.resultado;
+    resultadoAnalise.innerHTML = `<span class="stamp">Padrão identificado</span>${escapeHtml(analiseAtual)}`;
+    passo2.style.display = 'block';
+    passo2.scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    erroPasso1.innerHTML = `<div class="error">${escapeHtml(e.message)}</div>`;
+  } finally {
+    btnAnalisar.disabled = false;
+    btnAnalisar.textContent = 'Analisar padrão';
+  }
+});
+
+document.getElementById('btnCopiarAnalise').addEventListener('click', () => {
+  navigator.clipboard.writeText(analiseAtual);
+});
+
+document.getElementById('btnQuerPrompt').addEventListener('click', () => {
+  passo3.style.display = 'block';
+  passo3.scrollIntoView({ behavior: 'smooth' });
+});
+
+document.getElementById('btnGerarPrompt').addEventListener('click', async () => {
+  const btn = document.getElementById('btnGerarPrompt');
+  const tema = document.getElementById('temaInput').value;
+  btn.disabled = true;
+  btn.textContent = 'Gerando...';
+  resultadoPrompt.innerHTML = '';
+
+  try {
+    const resp = await fetch('/api/analisar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ modo: 'replicar', analise: analiseAtual, tema }),
+    });
+    const dados = await resp.json();
+    if (!resp.ok) throw new Error(dados.erro || 'Erro ao gerar prompt.');
+
+    resultadoPrompt.textContent = dados.resultado;
+    document.getElementById('toolbarPrompt').style.display = 'flex';
+  } catch (e) {
+    resultadoPrompt.innerHTML = `<div class="error">${escapeHtml(e.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Gerar prompt';
+  }
+});
+
+document.getElementById('btnCopiarPrompt').addEventListener('click', () => {
+  navigator.clipboard.writeText(resultadoPrompt.textContent);
+});
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>

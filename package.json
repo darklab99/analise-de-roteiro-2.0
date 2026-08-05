@@ -1,0 +1,6 @@
+{
+  "name": "analise-de-roteiro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App web para analisar padrao de roteiros e gerar prompt de replicacao"
+}
