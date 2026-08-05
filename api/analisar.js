@@ -2,7 +2,7 @@
 // Função de backend (roda no servidor da Vercel, não no navegador do usuário).
 // Guarda a chave da API em segredo — o usuário final nunca vê ela.
 
-const GEMINI_MODEL = "gemini-2.5-flash-lite"; // modelo mais barato, bom custo-benefício
+const GEMINI_MODEL = "gemini-3.1-flash-lite"; // modelo mais barato, bom custo-benefício
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 const MAX_ROTEIROS = 5;
